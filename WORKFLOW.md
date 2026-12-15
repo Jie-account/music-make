@@ -10,16 +10,16 @@
 
 ## 2. 浏览器协作接入
 
-- **首选方式（本机原生 Chrome + Chrome DevTools MCP）**：
-  1. 在本机 Google Chrome（版本 `144+`）打开 `chrome://inspect/#remote-debugging` 并开启远程调试。
-  2. 通过 Antigravity 的 `chrome-devtools` MCP（`--autoConnect`）直连当前 Chrome，首次连接时在 Chrome 顶部点击 **允许（Allow）**。
+- **首选方式（本机原生 Chrome + Chrome DevTools MCP，当前已就绪）**：
+  1. 本机已完成 `chrome-devtools` MCP（`--autoConnect`）配置；使用时保持 Google Chrome（版本 `144+`）运行并开启 `chrome://inspect/#remote-debugging` 远程调试即可。
+  2. 新对话首次连接时，如 Chrome 顶部弹出调试授权提示，点击 **允许（Allow）** 后即可直接接管已登录的 [flowmusic.app](https://www.flowmusic.app) 标签页。
   3. 直接复用本机原生 Google 登录态与系统音频输出，便于实时试听与协同操作；创作结束后可随时在 `chrome://inspect/#remote-debugging` 关闭远程调试。
 - **备选方式（Antigravity 内置浏览器）**：未开启本机 Chrome 远程调试时，回退由 Antigravity 内置浏览器打开并协作操作。
 
 ## 3. 额度说明
 
-- **音乐生成额度**：Flow Music 提供每日免费创作额度，同时结合账号当前档位与积分余额计费（可在工作台左下角 `Settings menu` 查看实时 `credits` 余额）。
-- **Google One / AI Pro 权益关联**：若工作台顶部出现 `Grant access to your Google One subscription to use your benefits.` 横幅，需由用户本人点击 **`Grant access`** 完成授权关联，具体消耗与权益以页面实时显示为准。
+- **音乐生成额度**：当前账号已完成 Google One 订阅权益关联，Flow Music 按对应档位（页面显示为 `PLUS`）结合每日免费创作额度与账号积分余额计费，可在工作台左下角 `Settings menu` 查看实时 `credits` 余额（具体消耗与权益以页面实时显示为准）。
+- **换号或重授权处理**：若切换账号后工作台顶部再次出现 `Grant access` 权益关联横幅，由用户本人在浏览器手动点击确认即可。
 - **Antigravity 额度**：对话企划、脚本处理与浏览器协作正常消耗 Antigravity 代理额度。
 
 ## 4. 四步创作流程
