@@ -32,13 +32,19 @@
    - 使用 [scripts/build_ustx.py](../../scripts/build_ustx.py) 将全曲 37 句、558 个主旋律音符逐音绑定 **版本 B v3**（遵循跨曲调研提炼的黄金对仗语块、宽元音落长音、三词清爽收尾、零硬凑助词、第二周期递增引入叮咚鸡彩蛋），自动闭合乐句内微间隙并为句尾装饰音与高音花腔绑定 `+` 丝滑连滑：[骑在银龙的背上-哈基米版.ustx](骑在银龙的背上-哈基米版.ustx)。
 3. **阶段三｜干声导出与赛马娘“小马”声线转换（已完成）**
    - 已从 OpenUtau 独奏导出零串音干声：[exports/vocals_base.wav](exports/vocals_base.wav)（`6:37`，与伴奏时长误差 `< 0.01ms`）。
-   - 通过 [scripts/convert_uma_voice.py](../../scripts/convert_uma_voice.py) 在本机 `RTX 4060`（CUDA FP16 + `rmvpe`）完成两版 48kHz 赛马娘声线转换：
+   - 通过 [scripts/convert_uma_voice.py](../../scripts/convert_uma_voice.py) 在本机 `RTX 4060`（CUDA FP16 + `rmvpe`）完成两版 48kHz 原味赛马娘声线转换：
      - **东海帝皇（Tokai Teio，哈基米本尊）**：[exports/vocals_tokai_teio.wav](exports/vocals_tokai_teio.wav)
-     - **待兼诗歌剧（Matikanetannhauser，曼波本尊）**：[exports/vocals_matikane_tannhauser.wav](exports/vocals_matikane_tannhauser.wav)
+     - **待兼诗歌剧（Matikanetannhauser，原版声线）**：[exports/vocals_matikane_tannhauser.wav](exports/vocals_matikane_tannhauser.wav)
+   - 通过 [scripts/apply_tang_style.py](../../scripts/apply_tang_style.py) 模仿 B 站常见“修改版诗歌剧唐感”调教风格，结合全曲 MIDI 词组边界施加自适应微气口弹跳断句、Praat PSOLA 起音上滑/呆萌直音化/句尾招牌轻拐弯、高索引特征检索（`uma-Matikane_Tannhauser.index`，`index_rate=0.82`，`protect=0.15`）与 Praat 共振峰上移（`formant_ratio=1.09`），生成对比版干声：
+     - **待兼诗歌剧（唐感修改版）**：[exports/vocals_matikane_tannhauser_tang.wav](exports/vocals_matikane_tannhauser_tang.wav)
+   - 通过 [scripts/synth_hakimi_utau.py](../../scripts/synth_hakimi_utau.py) 还原 B 站《蓝莲哈》《哈得太逼真》等代表作的**原声切片鬼畜拼接调音（人力 VOCALOID / Melodyne 同源时域 TD-PSOLA）**路线：全量采用 `-120 dB` 零底噪原声切片并对高码率东海帝皇原声先做 STFT 频谱减法降噪（彻底消除户外风噪导致的烟嗓气噪），再经 Praat TD-PSOLA 时域波形叠加按全曲 558 音符做无噪硬量化变调与元音平滑拉伸（保留纯正非人声卡通拼接质感且元音清澈透亮）：
+     - **原声拼接鬼畜版（纯净 TD-PSOLA）**：[exports/vocals_hakimi_utau_concat.wav](exports/vocals_hakimi_utau_concat.wav)
 4. **阶段四｜FFmpeg 空间混响融合与母带收尾（已完成）**
-   - 运行 [scripts/mix_master.py](../../scripts/mix_master.py) 对人声施加静音段底噪门（`-48 dB`）、轻度清透 EQ/压缩与典雅音乐厅早反射混响，按实测电平精确配平伴奏与人声，并完成两遍 EBU R128 `-14 LUFS` 线性响度标准化，产出双版本无损 `.wav`（48kHz 24-bit）与 `320kbps .mp3` 成品：
-     - **东海帝皇版**：[exports/骑在银龙的背上-哈基米版-东海帝皇.mp3](exports/骑在银龙的背上-哈基米版-东海帝皇.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-东海帝皇.wav)
-     - **待兼诗歌剧版**：[exports/骑在银龙的背上-哈基米版-待兼诗歌剧.mp3](exports/骑在银龙的背上-哈基米版-待兼诗歌剧.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-待兼诗歌剧.wav)
+   - 运行 [scripts/mix_master.py](../../scripts/mix_master.py) 对人声施加静音段底噪门（`-48 dB`）、风格化 EQ（原版 `elegant` / 唐感版 `tang` / 原声拼接版 `utau`）、轻度压缩与典雅音乐厅早反射混响，按实测电平精确配平伴奏与人声，并完成两遍 EBU R128 `-14 LUFS` 线性响度标准化，产出四版本无损 `.wav`（48kHz 24-bit）与 `320kbps .mp3` 成品供对比：
+     - **原声拼接鬼畜版（B 站《蓝莲哈》同款非人声拼接质感）**：[exports/骑在银龙的背上-哈基米版-原声拼接鬼畜版.mp3](exports/骑在银龙的背上-哈基米版-原声拼接鬼畜版.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-原声拼接鬼畜版.wav)
+     - **待兼诗歌剧版（唐感修改版）**：[exports/骑在银龙的背上-哈基米版-待兼诗歌剧-唐感修改版.mp3](exports/骑在银龙的背上-哈基米版-待兼诗歌剧-唐感修改版.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-待兼诗歌剧-唐感修改版.wav)
+     - **待兼诗歌剧版（原版声线）**：[exports/骑在银龙的背上-哈基米版-待兼诗歌剧.mp3](exports/骑在银龙的背上-哈基米版-待兼诗歌剧.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-待兼诗歌剧.wav)
+     - **东海帝皇版（原版声线）**：[exports/骑在银龙的背上-哈基米版-东海帝皇.mp3](exports/骑在银龙的背上-哈基米版-东海帝皇.mp3) / [WAV](exports/骑在银龙的背上-哈基米版-东海帝皇.wav)
 
 ## 4. Flow Music `Style Prompt` 草案（典雅 × 欢快反差）
 

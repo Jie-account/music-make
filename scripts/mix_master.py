@@ -31,28 +31,57 @@ def run_mix_and_master(
     vocal_gain_db: float = 1.5,
     bgm_gain_db: float = -3.0,
     target_lufs: float = -14.0,
+    vocal_preset: str = "elegant",
 ) -> None:
     """执行典雅音乐厅空间融合、平衡混音与两遍 EBU R128 响度标准化。"""
     ffmpeg = find_ffmpeg()
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
 
-    # 滤镜链说明：
-    # 1) 人声轨 [1:a]：极柔和噪声门清除 RVC 静音段底噪 -> 去 95Hz 低频 -> 2.8kHz 清透感 +1.2dB
-    #    -> 8.5kHz 空气感 +1.0dB -> 柔顺压缩 -> 典雅音乐厅早反射/柔和混响（aecho）-> 增益调节
-    # 2) 伴奏轨 [0:a]：在 2.6kHz 处做轻微 -1.5dB 避让，给人声留出清晰舞台空间 -> 增益调节
-    # 3) amix 精确对齐混音并施加防削波限幅器
+    # 按声线风格选择人声 EQ 塑形链：
+    # - elegant: 典雅清透女高音（轻提 2.8kHz 与 8.5kHz 空气感）
+    # - tang: 模仿 B 站修改版诗歌剧“唐感”（去厚重胸声，微提 1.3kHz 呆萌鼻亮腔并柔化齿音）
+    # - utau: 原声切片 WORLD 鬼畜拼接调音（收紧低频杂波、微提 2kHz 清晰度并柔化 5.2kHz 声码器毛刺）
+    if vocal_preset == "tang":
+        vocal_eq = (
+            "highpass=f=150,"
+            "equalizer=f=1300:t=q:w=1.3:g=2.2,"
+            "equalizer=f=3000:t=q:w=1.2:g=1.4,"
+            "equalizer=f=7000:t=q:w=1.2:g=-1.2"
+        )
+    elif vocal_preset == "utau":
+        # 原声拼接鬼畜调音圆润化预设：保留温润中低频厚度，削减尖利鼻尖与高频毛刺，呈现丝滑光泽感
+        vocal_eq = (
+            "highpass=f=120,"
+            "equalizer=f=360:t=q:w=0.9:g=2.0,"
+            "equalizer=f=1250:t=q:w=1.1:g=0.8,"
+            "equalizer=f=2900:t=q:w=1.3:g=-2.2,"
+            "equalizer=f=4800:t=q:w=1.2:g=-3.4,"
+            "lowpass=f=9000"
+        )
+    else:
+        vocal_eq = (
+            "highpass=f=95,"
+            "equalizer=f=2800:t=q:w=1.2:g=1.2,"
+            "equalizer=f=8500:t=q:w=1.0:g=1.0"
+        )
+
+    if vocal_preset == "utau":
+        comp_filter = "acompressor=threshold=-18dB:ratio=2.2:attack=16:release=150:makeup=1.2"
+        echo_filter = "aecho=0.84:0.86:46|86|142:0.22|0.15|0.10"
+    else:
+        comp_filter = "acompressor=threshold=-18dB:ratio=2.5:attack=12:release=140:makeup=1.2"
+        echo_filter = "aecho=0.84:0.86:48|84|138:0.20|0.14|0.09"
+
     mix_filter = (
         f"[0:a]aresample=48000,"
         f"equalizer=f=2600:t=q:w=1.4:g=-1.5,"
         f"volume={bgm_gain_db}dB[bgm];"
         f"[1:a]aresample=48000,aformat=channel_layouts=stereo,"
         f"agate=threshold=-48dB:ratio=4:attack=15:release=180,"
-        f"highpass=f=95,"
-        f"equalizer=f=2800:t=q:w=1.2:g=1.2,"
-        f"equalizer=f=8500:t=q:w=1.0:g=1.0,"
-        f"acompressor=threshold=-18dB:ratio=2.5:attack=12:release=140:makeup=1.2,"
-        f"aecho=0.84:0.86:48|84|138:0.20|0.14|0.09,"
+        f"{vocal_eq},"
+        f"{comp_filter},"
+        f"{echo_filter},"
         f"volume={vocal_gain_db}dB[vox];"
         f"[bgm][vox]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,"
         f"alimiter=limit=0.95:level=disabled[premix]"
@@ -158,6 +187,12 @@ def main() -> None:
     parser.add_argument("--vocal-gain-db", type=float, default=1.5, help="人声增益 (dB)")
     parser.add_argument("--bgm-gain-db", type=float, default=-3.0, help="伴奏增益 (dB)")
     parser.add_argument("--target-lufs", type=float, default=-14.0, help="目标集成响度 (LUFS)")
+    parser.add_argument(
+        "--vocal-preset",
+        choices=("elegant", "tang", "utau"),
+        default="elegant",
+        help="人声 EQ 预设：elegant（典雅清透）、tang（修改版诗歌剧呆萌扁亮）或 utau（原声拼接鬼畜调音）",
+    )
     args = parser.parse_args()
 
     run_mix_and_master(
@@ -168,6 +203,7 @@ def main() -> None:
         vocal_gain_db=args.vocal_gain_db,
         bgm_gain_db=args.bgm_gain_db,
         target_lufs=args.target_lufs,
+        vocal_preset=args.vocal_preset,
     )
 
 
